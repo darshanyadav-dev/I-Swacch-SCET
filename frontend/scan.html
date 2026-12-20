@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student QR Portal — i-Swachh SCET</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-badge">SC-02</span>
+      <span>i-Swachh SCET</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/scan" class="active">Student QR Portal</a>
+      <a href="/floor">Floor Ops</a>
+      <a href="/admin">Admin Center</a>
+    </nav>
+  </header>
+
+  <main class="container narrow">
+    <div class="card">
+      <h1>Student QR &amp; PIN Hygiene Portal</h1>
+      <p class="muted">Scan a zone QR code or enter the 4-digit PIN posted on the wall.</p>
+
+      <div class="row" style="margin-bottom:0.75rem;">
+        <button type="button" id="btnToggleQr" class="btn btn-outline">Scan QR with Camera</button>
+        <input type="text" id="pinInput" placeholder="Enter 4-digit PIN (e.g. 1001) or Zone Code (MB-G-WR01)" style="flex:1; min-width:210px;" />
+        <button type="button" id="btnLookupZone" class="btn">Load Zone</button>
+      </div>
+
+      <div id="qrReaderWrap" class="hidden">
+        <div id="qrReader" class="qr-reader-box"></div>
+      </div>
+
+      <div id="zoneBanner" class="alert alert-info hidden"></div>
+    </div>
+
+    <div id="activeIssuesCard" class="card hidden">
+      <div class="card-header">
+        <h2>Active Issues in This Zone</h2>
+        <span class="badge badge-amber">Prevent Duplicates</span>
+      </div>
+      <p class="muted">If your issue is already listed below, tap <strong>+1 Priority</strong> instead of creating a duplicate.</p>
+      <div id="activeIssuesList"></div>
+    </div>
+
+    <div id="complaintFormCard" class="card hidden">
+      <h2>Report New Hygiene Issue</h2>
+      <div id="complaintFeedback" class="alert hidden"></div>
+      <form id="complaintForm">
+        <div class="form-group">
+          <label for="studentCode">College ID / Roll Code</label>
+          <input type="text" id="studentCode" placeholder="e.g. SCET-STU-01 or 23CE045" required />
+        </div>
+        <div class="form-group">
+          <label for="issueCategory">Category</label>
+          <select id="issueCategory" required>
+            <option value="">Select category...</option>
+            <option value="Plumbing / Water Leak">Plumbing / Water Leak (30m SLA)</option>
+            <option value="Blocked / Clogged Drain">Blocked / Clogged Drain (30m SLA)</option>
+            <option value="Washroom Hygiene">Washroom Hygiene (120m SLA)</option>
+            <option value="Waste Overflow">Waste Overflow (120m SLA)</option>
+            <option value="Spill / Wet Floor">Spill / Wet Floor (120m SLA)</option>
+            <option value="Dust / Sweeping">Dust / Sweeping (120m SLA)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="issueDescription">Description</label>
+          <textarea id="issueDescription" rows="3" placeholder="Describe the exact spot and issue..." required></textarea>
+        </div>
+        <button type="submit" id="btnSubmitComplaint" class="btn">Submit Complaint</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Track My Ticket Status</h2>
+        <span class="badge badge-gray">OPEN → ASSIGNED → RESOLVED</span>
+      </div>
+      <div class="row">
+        <input type="number" id="ticketLookupId" placeholder="Enter Ticket ID (e.g. 1)" style="max-width:220px;" />
+        <button type="button" id="btnTrackTicket" class="btn btn-secondary">Check Status</button>
+      </div>
+      <div id="ticketStatusResult" style="margin-top:0.85rem;"></div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/scan.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>i-Swachh SCET — Integrated Campus Sanitation</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-badge">SC-02</span>
+      <span>i-Swachh SCET</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/scan">Student QR Portal</a>
+      <a href="/floor">Floor Ops</a>
+      <a href="/admin">Admin Center</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h1>i-Swachh SCET — Campus Hygiene &amp; Sanitation Management</h1>
+      <p class="muted">
+        Unified Progressive Web App covering <strong>15 dual-key campus zones</strong> across 5 blocks
+        (<code>MB</code>, <code>EB</code>, <code>AB</code>, <code>SH</code>, <code>CY</code>) with
+        QR + 4-digit PIN access, Supervisor Proxy Mode, offline dead-zone sync, and live SLA tracking.
+      </p>
+    </div>
+
+    <div class="grid grid-3">
+      <div class="card">
+        <span class="badge badge-blue">Zero-Install Portal</span>
+        <h2 style="margin-top:0.5rem;">Student QR &amp; PIN Portal</h2>
+        <p class="muted">
+          Scan any zone QR code or enter its 4-digit PIN, upvote existing active issues (+1 Priority),
+          or submit a new hygiene complaint and track live resolution.
+        </p>
+        <a class="btn" href="/scan">Open /scan</a>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-amber">Hybrid Floor Ops</span>
+        <h2 style="margin-top:0.5rem;">Worker &amp; Supervisor Flow</h2>
+        <p class="muted">
+          Log cleaning check-ins with live camera photo proof, Supervisor Proxy Mode for button-phone
+          workers, IndexedDB offline queue sync, and SMS <code>CLEAN &lt;PIN&gt;</code> simulator.
+        </p>
+        <a class="btn" href="/floor">Open /floor</a>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-green">Command Center</span>
+        <h2 style="margin-top:0.5rem;">Admin SLA &amp; Triage</h2>
+        <p class="muted">
+          Monitor the live 15-zone color-coded grid, contractor SLA scorecards, complaint assignment
+          &amp; resolution proofs, 50-staff JSON bulk import, and printable QR + PIN cards.
+        </p>
+        <a class="btn" href="/admin">Open /admin</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script>window.iSwachhApi.registerServiceWorker();</script>
+</body>
+</html>

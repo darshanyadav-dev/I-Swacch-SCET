@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Floor Operations — i-Swachh SCET</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-badge">SC-02</span>
+      <span>i-Swachh SCET</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/scan">Student QR Portal</a>
+      <a href="/floor" class="active">Floor Ops</a>
+      <a href="/admin">Admin Center</a>
+    </nav>
+  </header>
+
+  <main class="container narrow">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h1>Floor Check-In &amp; Supervisor Proxy</h1>
+          <p class="muted" style="margin:0;">Supports live camera proof, button-phone proxy mode, and offline queue sync.</p>
+        </div>
+        <div class="row">
+          <span id="networkBadge" class="badge badge-green">Online</span>
+          <span id="pendingBadge" class="badge badge-amber">0 Pending</span>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:0.5rem;">
+        <label style="display:inline-flex; align-items:center; gap:0.4rem; margin:0; cursor:pointer;">
+          <input type="checkbox" id="simulateOfflineToggle" style="width:auto;" />
+          <span>Simulate Basement / Wi-Fi Dead Zone (Offline)</span>
+        </label>
+        <button type="button" id="btnSyncNow" class="btn btn-sm btn-outline">Sync Offline Queue</button>
+      </div>
+      <div id="syncFeedback" class="alert hidden" style="margin-top:0.75rem;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Log Cleaning Check-In</h2>
+      <div id="checkinFeedback" class="alert hidden"></div>
+
+      <form id="checkinForm">
+        <div class="form-group">
+          <label for="zoneSelect">Select Zone (or scan QR / enter PIN)</label>
+          <div class="row">
+            <select id="zoneSelect" style="flex:1; min-width:200px;" required></select>
+            <button type="button" id="btnFloorQr" class="btn btn-outline btn-sm">Scan QR</button>
+          </div>
+          <div id="floorQrWrap" class="hidden" style="margin-top:0.5rem;">
+            <div id="floorQrReader" class="qr-reader-box"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="captureMode">Check-In Mode</label>
+          <select id="captureMode">
+            <option value="qr_photo">Worker Smartphone (QR + Live Photo)</option>
+            <option value="supervisor_proxy">Supervisor Proxy Mode (Button-Phone Worker)</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="supervisorGroup">
+          <label for="supervisorSelect">Supervisor (for Proxy Mode)</label>
+          <select id="supervisorSelect"></select>
+        </div>
+
+        <div class="form-group">
+          <label for="workerSelect">Sanitation Worker</label>
+          <select id="workerSelect" required></select>
+          <div id="workerPhoneHint" class="muted" style="font-size:0.82rem; margin-top:0.25rem;"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="proofPhoto">Live Camera Proof Photo</label>
+          <input type="file" id="proofPhoto" accept="image/*" capture="environment" />
+          <img id="proofPreview" class="preview-img hidden" alt="Check-in photo preview" />
+        </div>
+
+        <button type="submit" id="btnSubmitCheckin" class="btn">Submit Check-In</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Simulated SMS / PIN Webhook</h2>
+        <span class="badge badge-gray">Button-Phone Fallback</span>
+      </div>
+      <p class="muted">Simulates an SMS gateway posting <code>CLEAN &lt;4-digit-PIN&gt;</code> from a worker's feature phone.</p>
+      <div id="smsFeedback" class="alert hidden"></div>
+      <form id="smsForm">
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label for="smsFromPhone">Worker Phone</label>
+            <input type="text" id="smsFromPhone" value="9898100001" required />
+          </div>
+          <div class="form-group">
+            <label for="smsMessageBody">SMS Body</label>
+            <input type="text" id="smsMessageBody" value="CLEAN 1001" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-amber">Send Simulated SMS</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Recent Check-In Logs</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Zone</th>
+              <th>Worker</th>
+              <th>Mode</th>
+              <th>Time</th>
+              <th>Proof</th>
+            </tr>
+          </thead>
+          <tbody id="recentLogsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/offline-queue.js"></script>
+  <script src="/js/floor.js"></script>
+</body>
+</html>

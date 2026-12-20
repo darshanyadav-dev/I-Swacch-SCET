@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin SLA Command Center — i-Swachh SCET</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-badge">SC-02</span>
+      <span>i-Swachh SCET</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/scan">Student QR Portal</a>
+      <a href="/floor">Floor Ops</a>
+      <a href="/admin" class="active">Admin Center</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="card no-print">
+      <div class="card-header">
+        <div>
+          <h1>Admin SLA Command Center</h1>
+          <p class="muted" style="margin:0;">Live 15-zone hygiene telemetry, contractor scorecards, complaint triage, and staff import.</p>
+        </div>
+        <button type="button" id="btnRefreshDashboard" class="btn btn-outline">Refresh Live Data</button>
+      </div>
+    </div>
+
+    <section class="grid grid-4 no-print" style="margin-bottom:1rem;">
+      <div class="stat-card">
+        <div class="stat-label">Clean (Green)</div>
+        <div class="stat-value" id="countClean" style="color:var(--green);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Due Soon (Yellow)</div>
+        <div class="stat-value" id="countDueSoon" style="color:var(--yellow);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Overdue (Red)</div>
+        <div class="stat-value" id="countOverdue" style="color:var(--red);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Unverified / Issue (Amber)</div>
+        <div class="stat-value" id="countUnverified" style="color:var(--amber);">0</div>
+      </div>
+    </section>
+
+    <section class="card no-print">
+      <div class="card-header">
+        <h2>15-Zone Live Status Grid</h2>
+        <div class="row">
+          <select id="filterBlock" style="width:auto;">
+            <option value="">All Blocks</option>
+            <option value="MB">MB (Main Block)</option>
+            <option value="EB">EB (Engineering Block)</option>
+            <option value="AB">AB (Admin Block)</option>
+            <option value="SH">SH (Student Hub)</option>
+            <option value="CY">CY (Courtyard)</option>
+          </select>
+          <select id="filterStatus" style="width:auto;">
+            <option value="">All Statuses</option>
+            <option value="CLEAN">CLEAN</option>
+            <option value="DUE_SOON">DUE_SOON</option>
+            <option value="OVERDUE">OVERDUE</option>
+            <option value="UNVERIFIED_CLEAN">UNVERIFIED_CLEAN</option>
+          </select>
+        </div>
+      </div>
+      <div id="zonesGrid" class="grid grid-3"></div>
+    </section>
+
+    <section class="card no-print">
+      <h2>Contractor SLA Scorecards</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Contractor</th>
+              <th>Contact</th>
+              <th>Assigned Zones</th>
+              <th>% On-Time Cleanings</th>
+              <th>% Complaints Resolved in SLA</th>
+              <th>Open Complaints</th>
+            </tr>
+          </thead>
+          <tbody id="scorecardsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card no-print">
+      <h2>Active Complaint Triage &amp; SLA Queue</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Zone</th>
+              <th>Issue</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Assigned To</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="complaintsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card no-print">
+      <div class="card-header">
+        <div>
+          <h2>50-Staff JSON Bulk Import</h2>
+          <p class="muted" style="margin:0;">Idempotent UPSERT of campus admins, supervisors, button-phone workers, and students.</p>
+        </div>
+        <span id="userStatsBadge" class="badge badge-blue">Loading users...</span>
+      </div>
+      <div class="row" style="margin-bottom:0.75rem;">
+        <button type="button" id="btnImportSeed50" class="btn">1-Click Import scet_staff_50.json</button>
+        <input type="file" id="staffJsonFile" accept=".json,application/json" style="max-width:280px;" />
+        <button type="button" id="btnUploadStaffJson" class="btn btn-secondary">Upload Custom JSON</button>
+      </div>
+      <div id="importResult" class="alert hidden"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header no-print">
+        <div>
+          <h2>Printable QR + 4-Digit PIN Zone Cards</h2>
+          <p class="muted" style="margin:0;">Key demo zones highlighted first; print-ready layout.</p>
+        </div>
+        <div class="row">
+          <select id="qrCardScope" style="width:auto;">
+            <option value="key">Key Demo Zones (3)</option>
+            <option value="all">All 15 Campus Zones</option>
+          </select>
+          <button type="button" id="btnPrintCards" class="btn btn-outline">Print QR Cards</button>
+        </div>
+      </div>
+      <div id="qrCardsGrid" class="qr-cards-grid"></div>
+    </section>
+  </main>
+
+  <div id="resolveModalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <h2>Resolve Complaint #<span id="resolveTicketId"></span></h2>
+        <button type="button" id="btnCloseResolveModal" class="btn btn-sm btn-secondary">Close</button>
+      </div>
+      <form id="resolveForm">
+        <div class="form-group">
+          <label for="resolvePhotoInput">After-Cleaning Photo Proof (Optional)</label>
+          <input type="file" id="resolvePhotoInput" accept="image/*" capture="environment" />
+        </div>
+        <button type="submit" class="btn">Mark Resolved</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

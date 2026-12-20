@@ -1,0 +1,9 @@
+node_modules/
+backend/db/iswachh.db
+backend/db/iswachh.db-wal
+backend/db/iswachh.db-shm
+backend/uploads/proofs/*
+!backend/uploads/proofs/.gitkeep
+.env
+.DS_Store
+Thumbs.db
